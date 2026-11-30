@@ -45,7 +45,7 @@ cargo binstall sheldon
 
 ## Pre-built binaries
 
-Pre-built binaries for Linux (x86-64, aarch64, armv7) and macOS (x86-64) are
+Pre-built binaries for Linux (x86-64, aarch64, armv7) and macOS (aarch64) are
 provided. These can be downloaded directly from the [the releases
 page](https://github.com/rossmacarthur/sheldon/releases).
 
