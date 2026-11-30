@@ -39,8 +39,8 @@ impl EditConfig {
         let config = include_str!("plugins.toml");
         match shell {
             Some(shell) => {
-                // FIXME: figure out how to do this with `toml_edit`, it always places
-                //        shell = ... above the header comment.
+                // FIXME: figure out how to do this with `toml_edit`, it always
+                // places        shell = ... above the header comment.
                 let config = config.replace(
                     "\n[plugins]",
                     &format!("\nshell = \"{shell}\"\n\n[plugins]"),
