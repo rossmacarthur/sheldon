@@ -17,20 +17,9 @@ pub struct TestCommand {
 
 impl TestCommand {
     pub fn new(dirs: &TestDirs) -> Self {
-        // https://github.com/rust-lang/cargo/blob/2af662e22177a839763ac8fb70d245a680b15214/crates/cargo-test-support/src/lib.rs#L427-L441
         let bin = env::var_os("CARGO_BIN_PATH")
-            .map(PathBuf::from)
-            .or_else(|| {
-                env::current_exe().ok().map(|mut path| {
-                    path.pop();
-                    if path.ends_with("deps") {
-                        path.pop();
-                    }
-                    path
-                })
-            })
-            .unwrap()
-            .join("sheldon");
+            .map(|dir| PathBuf::from(dir).join("sheldon"))
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_sheldon")));
 
         let mut command = Command::new(&bin);
         let mut params = Vec::new();
