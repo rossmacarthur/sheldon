@@ -1,5 +1,11 @@
 # 📝 Release notes
 
+## 0.8.6
+
+*December 1st, 2026*
+
+Just a maintenance update: dependency upgrades, documentation fixes.
+
 ## 0.8.5
 
 *July 22nd, 2025*
