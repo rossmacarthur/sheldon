@@ -21,7 +21,7 @@ apply = ["source"]
 [plugins.hooks]
 
 [templates]
-PATH = 'export PATH="{{ dir }}:$PATH"'
+PATH = 'case ":$PATH:" in *:"{{ dir }}":*) ;; *) export PATH="{{ dir }}:$PATH" ;; esac'
 path = 'path=( "{{ dir }}" $path )'
 fpath = 'fpath=( "{{ dir }}" $fpath )'
 source = """
