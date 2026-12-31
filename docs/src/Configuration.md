@@ -251,7 +251,7 @@ following.
 source = """
 {{ hooks?.pre | nl }}{% for file in files %}source "{{ file }}"
 {% endfor %}{{ hooks?.post | nl }}"""
-PATH = 'export PATH="{{ dir }}:$PATH"'
+PATH = 'case ":$PATH:" in *:"{{ dir }}":*) ;; *) export PATH="{{ dir }}:$PATH" ;; esac'
 path = 'path=( "{{ dir }}" $path )'
 fpath = 'fpath=( "{{ dir }}" $fpath )'
 ```

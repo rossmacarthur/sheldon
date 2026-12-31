@@ -210,13 +210,13 @@ impl Shell {
     pub fn default_templates(&self) -> &IndexMap<String, String> {
         static DEFAULT_TEMPLATES_BASH: Lazy<IndexMap<String, String>> = Lazy::new(|| {
             indexmap_into! {
-                "PATH" => "export PATH=\"{{ dir }}:$PATH\"",
+                "PATH" => "case \":$PATH:\" in *:\"{{ dir }}\":*) ;; *) export PATH=\"{{ dir }}:$PATH\" ;; esac",
                 "source" => "{{ hooks?.pre | nl }}{% for file in files %}source \"{{ file }}\"\n{% endfor %}{{ hooks?.post | nl }}"
             }
         });
         static DEFAULT_TEMPLATES_ZSH: Lazy<IndexMap<String, String>> = Lazy::new(|| {
             indexmap_into! {
-                "PATH" => "export PATH=\"{{ dir }}:$PATH\"",
+                "PATH" => "case \":$PATH:\" in *:\"{{ dir }}\":*) ;; *) export PATH=\"{{ dir }}:$PATH\" ;; esac",
                 "path" => "path=( \"{{ dir }}\" $path )",
                 "fpath" => "fpath=( \"{{ dir }}\" $fpath )",
                 "source" => "{{ hooks?.pre | nl }}{% for file in files %}source \"{{ file }}\"\n{% endfor %}{{ hooks?.post | nl }}"
@@ -402,5 +402,28 @@ plugins = []
         let path = temp.into_temp_path();
         locked_config.to_path(&path).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), content);
+    }
+
+    #[test]
+    fn default_path_template_does_not_duplicate() {
+        for shell in [Shell::Bash, Shell::Zsh] {
+            let template = shell.default_templates().get("PATH").unwrap();
+            let snippet = template.replace("{{ dir }}", "/tmp/sheldon-test-bin");
+            for bin in ["sh", "bash"] {
+                let script =
+                    format!("PATH=/usr/bin:/bin\n{snippet}\n{snippet}\nprintf '%s' \"$PATH\"");
+                let output = std::process::Command::new(bin)
+                    .arg("-c")
+                    .arg(&script)
+                    .output()
+                    .unwrap();
+                assert!(output.status.success(), "{bin} failed: {output:?}");
+                assert_eq!(
+                    String::from_utf8(output.stdout).unwrap(),
+                    "/tmp/sheldon-test-bin:/usr/bin:/bin",
+                    "duplicate PATH entry for {shell:?} in {bin}"
+                );
+            }
+        }
     }
 }
